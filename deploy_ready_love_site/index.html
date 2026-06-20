@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Garden of Our Love ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink: #FFB6C1;
+            --deep-pink: #FF69B4;
+            --lavender: #E6E6FA;
+            --cream: #FFFDD0;
+            --gold: #FFD700;
+            --text-dark: #4A3B3B;
+            --glass-bg: rgba(255, 255, 255, 0.6);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: linear-gradient(135deg, #fff0f5, #e6e6fa, #fffdd0);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- Music Control --- */
+        #music-btn {
+            position: fixed; top: 20px; right: 20px; z-index: 1000;
+            background: var(--glass-bg); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.8); border-radius: 50%;
+            width: 50px; height: 50px; font-size: 24px; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255,105,180,0.2);
+            transition: transform 0.3s; display: flex; align-items: center; justify-content: center;
+        }
+        #music-btn:hover { transform: scale(1.1); }
+        #music-btn.playing { animation: pulse-music 1.5s infinite; }
+        @keyframes pulse-music { 0%,100% { box-shadow: 0 0 0 0 rgba(255,105,180,0.4); } 50% { box-shadow: 0 0 0 15px rgba(255,105,180,0); } }
+
+        /* --- Particles --- */
+        .particle {
+            position: fixed; pointer-events: none; z-index: 0;
+            animation: float-up linear infinite;
+            opacity: 0;
+        }
+        @keyframes float-up {
+            0% { transform: translateY(100vh) rotate(0deg) scale(0.5); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-100px) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        /* --- Screens --- */
+        .screen {
+            position: absolute; top: 0; left: 0; width: 100%; min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 1.5s ease;
+            padding: 20px; z-index: 1;
+        }
+        .screen.active { opacity: 1; pointer-events: all; position: relative; z-index: 10; }
+
+        /* --- Screen 1: PIN --- */
+        #screen1 { background: radial-gradient(circle at center, rgba(255,255,255,0.8), transparent); }
+        .lock-container {
+            background: var(--glass-bg); backdrop-filter: blur(15px);
+            padding: 40px 30px; border-radius: 30px; text-align: center;
+            box-shadow: 0 15px 35px rgba(255,182,193,0.3); border: 1px solid rgba(255,255,255,0.9);
+            max-width: 350px; width: 100%;
+        }
+        .lock-title { font-family: 'Great Vibes', cursive; font-size: 2.5rem; color: var(--deep-pink); margin-bottom: 10px; }
+        .lock-msg { font-family: 'Playfair Display', serif; font-style: italic; margin-bottom: 25px; color: #666; font-size: 0.95rem; line-height: 1.5; }
+        .pin-display { display: flex; justify-content: center; gap: 12px; margin-bottom: 25px; height: 20px; }
+        .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--deep-pink); transition: all 0.3s; }
+        .pin-dot.filled { background: var(--deep-pink); transform: scale(1.2); }
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .key {
+            background: rgba(255,255,255,0.7); border: 1px solid var(--pink); border-radius: 50%;
+            width: 65px; height: 65px; font-size: 1.5rem; font-family: 'Playfair Display', serif;
+            color: var(--text-dark); cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto;
+        }
+        .key:active { background: var(--pink); transform: scale(0.9); }
+        .key.enter { background: var(--deep-pink); color: white; font-size: 1.8rem; }
+        .error-msg { color: #ff4d4d; font-weight: bold; margin-top: 15px; height: 20px; font-size: 0.9rem; }
+
+        /* Bloom Transition Overlay */
+        .bloom-overlay {
+            position: fixed; top: 50%; left: 50%; width: 10px; height: 10px;
+            background: radial-gradient(circle, #fff, var(--pink), var(--deep-pink));
+            border-radius: 50%; z-index: 9999; transform: translate(-50%, -50%) scale(0);
+            pointer-events: none; opacity: 0;
+        }
+        .bloom-overlay.active { animation: bloom 2s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        @keyframes bloom {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(200); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(250); opacity: 0; }
+        }
+
+        /* --- Screen 2: Letter --- */
+        #screen2 { padding: 40px 20px; }
+        .letter-container {
+            background: linear-gradient(to bottom right, #fffaf0, #fff0f5);
+            padding: 40px 30px; border-radius: 20px; max-width: 600px; width: 100%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.08); position: relative;
+            border: 2px solid rgba(255,182,193,0.4);
+        }
+        .letter-container::before, .letter-container::after {
+            content: '🌸'; position: absolute; font-size: 3rem; opacity: 0.5; filter: blur(1px);
+            animation: glow-flower 3s infinite alternate;
+        }
+        .letter-container::before { top: -20px; left: -20px; }
+        .letter-container::after { bottom: -20px; right: -20px; }
+        @keyframes glow-flower { 0% { filter: drop-shadow(0 0 5px var(--pink)); } 100% { filter: drop-shadow(0 0 15px var(--deep-pink)); } }
+        
+        .letter-title { font-family: 'Great Vibes', cursive; font-size: 3rem; color: var(--deep-pink); text-align: center; margin-bottom: 20px; }
+        #typewriter-text {
+            font-family: 'Playfair Display', serif; font-size: 1.15rem; line-height: 1.8;
+            color: #555; min-height: 250px; white-space: pre-wrap;
+        }
+        .cursor { display: inline-block; width: 2px; height: 1.2em; background: var(--deep-pink); animation: blink 0.8s infinite; vertical-align: text-bottom; margin-left: 2px;}
+        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+        .btn {
+            margin-top: 30px; padding: 15px 35px; background: linear-gradient(45deg, var(--pink), var(--deep-pink));
+            color: white; border: none; border-radius: 50px; font-family: 'Playfair Display', serif;
+            font-size: 1.1rem; cursor: pointer; box-shadow: 0 8px 20px rgba(255,105,180,0.4);
+            transition: all 0.3s; display: none; /* Hidden initially */
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(255,105,180,0.5); }
+
+        /* Floating Hearts for Screen 2 */
+        .floating-heart {
+            position: absolute; color: var(--deep-pink); opacity: 0.3; animation: float-heart 6s infinite ease-in; pointer-events: none;
+        }
+        @keyframes float-heart {
+            0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(-300px) scale(1.5) rotate(45deg); opacity: 0; }
+        }
+
+        /* --- Screen 3: Scratch Cards --- */
+        #screen3 { padding: 40px 20px; }
+        .scratch-title { font-family: 'Great Vibes', cursive; font-size: 2.5rem; color: var(--deep-pink); text-align: center; margin-bottom: 10px; }
+        .scratch-subtitle { font-family: 'Playfair Display', serif; font-style: italic; text-align: center; margin-bottom: 30px; color: #666; }
+        
+        .memories-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px; max-width: 900px; width: 100%; margin-bottom: 30px;
+        }
+        .memory-card {
+            position: relative; border-radius: 15px; overflow: hidden; aspect-ratio: 4/5;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 5px solid white;
+            background: #eee; /* Fallback */
+        }
+        .memory-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .memory-card canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            cursor: crosshair; touch-action: none; border-radius: 10px;
+        }
+        .memory-caption {
+            text-align: center; font-family: 'Playfair Display', serif; font-style: italic;
+            margin-top: 10px; color: var(--text-dark); font-size: 0.95rem;
+        }
+        #reveal-msg {
+            font-family: 'Great Vibes', cursive; font-size: 2rem; color: var(--deep-pink);
+            text-align: center; margin: 20px 0; display: none;
+            animation: fadeInUp 1s forwards;
+        }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Screen 4: Bouquet --- */
+        #screen4 { padding: 40px 20px; text-align: center; overflow: hidden; }
+        .final-title { font-family: 'Great Vibes', cursive; font-size: 3rem; color: var(--deep-pink); margin-bottom: 20px; }
+        
+        .bouquet-container {
+            position: relative; width: 350px; height: 450px; margin: 0 auto 40px;
+        }
+        
+        /* CSS Bouquet Art */
+        .wrapper {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 160px; height: 180px; background: linear-gradient(to bottom, #fdfbf7, #e8dcc8);
+            clip-path: polygon(15% 0%, 85% 0%, 100% 100%, 0% 100%);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1); z-index: 10;
+        }
+        .wrapper::before {
+            content: ''; position: absolute; top: 20px; left: 0; width: 100%; height: 30px;
+            background: var(--pink); opacity: 0.8;
+        }
+        .ribbon {
+            position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%);
+            width: 40px; height: 40px; background: var(--deep-pink); border-radius: 50%; z-index: 11;
+        }
+        .ribbon::before, .ribbon::after {
+            content: ''; position: absolute; top: 20px; width: 30px; height: 60px;
+            background: var(--deep-pink); border-radius: 0 0 50% 50%;
+        }
+        .ribbon::before { left: -15px; transform: rotate(20deg); }
+        .ribbon::after { right: -15px; transform: rotate(-20deg); }
+
+        .flower-group { position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%); width: 300px; height: 300px; }
+        
+        .stem { position: absolute; bottom: 0; width: 6px; background: #6b8e23; border-radius: 3px; transform-origin: bottom center; }
+        .leaf { position: absolute; width: 30px; height: 15px; background: #556b2f; border-radius: 50% 0 50% 0; }
+        
+        /* Individual Flowers */
+        .fl { position: absolute; transform: scale(0); transition: transform 1.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .fl.bloom { transform: scale(1); }
+        
+        /* Rose */
+        .rose { width: 60px; height: 60px; top: 20px; left: 120px; }
+        .rose .petal { position: absolute; width: 35px; height: 45px; background: #ff4d6d; border-radius: 50%; top: 50%; left: 50%; transform-origin: bottom center; }
+        .rose .petal:nth-child(1) { transform: translate(-50%, -100%) rotate(-30deg); background: #ff758f; }
+        .rose .petal:nth-child(2) { transform: translate(-50%, -100%) rotate(30deg); background: #ff4d6d; }
+        .rose .petal:nth-child(3) { transform: translate(-50%, -100%) rotate(0deg); background: #c9184a; width: 25px; height: 35px; }
+        .rose .center { position: absolute; width: 15px; height: 15px; background: #800f2f; border-radius: 50%; top: 15px; left: 22px; }
+
+        /* Tulip */
+        .tulip { top: 60px; left: 40px; }
+        .tulip .cup { width: 40px; height: 50px; background: #ff99c8; border-radius: 0 0 50% 50%; position: relative; }
+        .tulip .cup::before, .tulip .cup::after { content: ''; position: absolute; width: 25px; height: 45px; background: #ff7eb3; border-radius: 50%; top: -10px; }
+        .tulip .cup::before { left: -5px; transform: rotate(-15deg); }
+        .tulip .cup::after { right: -5px; transform: rotate(15deg); }
+
+        /* Sunflower */
+        .sunflower { top: 40px; right: 40px; width: 70px; height: 70px; }
+        .sunflower .s-petal { position: absolute; width: 15px; height: 30px; background: #ffd166; border-radius: 50%; top: 50%; left: 50%; transform-origin: center bottom; }
+        .sunflower .s-center { position: absolute; width: 30px; height: 30px; background: #582f0e; border-radius: 50%; top: 20px; left: 20px; z-index: 2; }
+
+        /* Daisy */
+        .daisy { top: 110px; left: 10px; width: 50px; height: 50px; }
+        .daisy .d-petal { position: absolute; width: 12px; height: 25px; background: #fff; border-radius: 50%; top: 50%; left: 50%; transform-origin: center bottom; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+        .daisy .d-center { position: absolute; width: 20px; height: 20px; background: #ffb703; border-radius: 50%; top: 15px; left: 15px; z-index: 2; }
+
+        /* Lavender */
+        .lavender { top: 10px; left: 70px; }
+        .lavender .l-bud { position: absolute; width: 8px; height: 12px; background: #9d4edd; border-radius: 50%; }
+
+        /* Baby's Breath */
+        .babys-breath .bb { position: absolute; width: 6px; height: 6px; background: #fff; border-radius: 50%; box-shadow: 0 0 4px #fff; }
+
+        /* Sparkles */
+        .sparkle {
+            position: absolute; width: 10px; height: 10px; background: var(--gold);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: twinkle 2s infinite alternate; opacity: 0;
+        }
+        @keyframes twinkle { 0% { transform: scale(0.5) rotate(0deg); opacity: 0; } 100% { transform: scale(1.2) rotate(180deg); opacity: 1; } }
+
+        .final-message {
+            font-family: 'Playfair Display', serif; font-size: 1.2rem; line-height: 1.8;
+            max-width: 600px; margin: 0 auto 30px; color: #555; font-style: italic;
+        }
+        .footer { font-family: 'Great Vibes', cursive; font-size: 1.8rem; color: var(--deep-pink); margin-top: 20px; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .lock-title { font-size: 2rem; }
+            .key { width: 55px; height: 55px; font-size: 1.2rem; }
+            .letter-title { font-size: 2.2rem; }
+            .scratch-title { font-size: 2rem; }
+            .memories-grid { grid-template-columns: 1fr; max-width: 350px; }
+            .final-title { font-size: 2.2rem; }
+            .bouquet-container { transform: scale(0.8); margin-bottom: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Music Control -->
+    <!-- INSTRUCTION: Replace 'your-romantic-song.mp3' with your actual audio file -->
+    <button id="music-btn" title="Toggle Music">🎵</button>
+    <audio id="bg-music" loop>
+        <source src="Christina Perri - A Thousand Years [Official Music Video](MP3_160K).mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Particles Container -->
+    <div id="particles"></div>
+
+    <!-- Bloom Transition Overlay -->
+    <div class="bloom-overlay" id="bloom-overlay"></div>
+
+    <!-- ================= SCREEN 1: PIN ENTRY ================= -->
+    <section id="screen1" class="screen active">
+        <div class="lock-container">
+            <h1 class="lock-title">Secret Garden</h1>
+            <p class="lock-msg">A special garden awaits you, my love.<br>Enter our secret PIN ❤️</p>
+            <div class="pin-display" id="pin-display">
+                <div class="pin-dot"></div><div class="pin-dot"></div>
+                <div class="pin-dot"></div><div class="pin-dot"></div>
+                <div class="pin-dot"></div><div class="pin-dot"></div>
+                <div class="pin-dot"></div><div class="pin-dot"></div>
+            </div>
+            <div class="keypad">
+                <button class="key" onclick="pressKey('1')">1</button>
+                <button class="key" onclick="pressKey('2')">2</button>
+                <button class="key" onclick="pressKey('3')">3</button>
+                <button class="key" onclick="pressKey('4')">4</button>
+                <button class="key" onclick="pressKey('5')">5</button>
+                <button class="key" onclick="pressKey('6')">6</button>
+                <button class="key" onclick="pressKey('7')">7</button>
+                <button class="key" onclick="pressKey('8')">8</button>
+                <button class="key" onclick="pressKey('9')">9</button>
+                <button class="key" onclick="pressKey('del')">⌫</button>
+                <button class="key" onclick="pressKey('0')">0</button>
+                <button class="key enter" onclick="pressKey('enter')">❤️</button>
+            </div>
+            <p class="error-msg" id="error-msg"></p>
+        </div>
+    </section>
+
+    <!-- ================= SCREEN 2: TYPEWRITER MESSAGE ================= -->
+    <section id="screen2" class="screen">
+        <div class="letter-container">
+            <h2 class="letter-title">My Dearest Love ❤️</h2>
+            <div id="typewriter-text"></div>
+            <button class="btn" id="btn-memories" onclick="goToScreen('screen3')">Our Precious Memories 📸</button>
+        </div>
+    </section>
+
+    <!-- ================= SCREEN 3: SCRATCH CARDS ================= -->
+    <section id="screen3" class="screen">
+        <h2 class="scratch-title">Our Memories</h2>
+        <p class="scratch-subtitle">Scratch each memory to reveal our beautiful moments together ❤️</p>
+        
+        <div class="memories-grid" id="memories-grid">
+            <!-- Cards will be generated by JS -->
+        </div>
+
+        <p id="reveal-msg">You've uncovered every memory we've created together 💖</p>
+        <button class="btn" id="btn-surprise" onclick="goToScreen('screen4')">One Last Surprise 🌸</button>
+    </section>
+
+    <!-- ================= SCREEN 4: BOUQUET ================= -->
+    <section id="screen4" class="screen">
+        <h2 class="final-title">A Bouquet For You</h2>
+        
+        <div class="bouquet-container" id="bouquet">
+            <!-- Stems & Leaves -->
+            <div class="flower-group">
+                <div class="stem" style="height: 180px; left: 147px; transform: rotate(-5deg);"></div>
+                <div class="stem" style="height: 150px; left: 90px; transform: rotate(-25deg);"></div>
+                <div class="stem" style="height: 160px; left: 200px; transform: rotate(20deg);"></div>
+                <div class="stem" style="height: 130px; left: 50px; transform: rotate(-40deg);"></div>
+                <div class="stem" style="height: 140px; left: 240px; transform: rotate(35deg);"></div>
+                <div class="stem" style="height: 170px; left: 110px; transform: rotate(-15deg);"></div>
+                
+                <div class="leaf" style="bottom: 60px; left: 130px; transform: rotate(-30deg);"></div>
+                <div class="leaf" style="bottom: 80px; left: 160px; transform: rotate(40deg);"></div>
+                <div class="leaf" style="bottom: 40px; left: 100px; transform: rotate(-60deg);"></div>
+
+                <!-- Rose -->
+                <div class="fl rose" id="fl-rose">
+                    <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+                    <div class="center"></div>
+                </div>
+
+                <!-- Tulip -->
+                <div class="fl tulip" id="fl-tulip">
+                    <div class="cup"></div>
+                </div>
+
+                <!-- Sunflower -->
+                <div class="fl sunflower" id="fl-sunflower">
+                    <div class="s-center"></div>
+                    <!-- Petals generated by JS -->
+                </div>
+
+                <!-- Daisy -->
+                <div class="fl daisy" id="fl-daisy">
+                    <div class="d-center"></div>
+                    <!-- Petals generated by JS -->
+                </div>
+
+                <!-- Lavender -->
+                <div class="fl lavender" id="fl-lavender">
+                    <!-- Buds generated by JS -->
+                </div>
+
+                <!-- Baby's Breath -->
+                <div class="fl babys-breath" id="fl-bb">
+                    <!-- Dots generated by JS -->
+                </div>
+            </div>
+
+            <!-- Wrapper & Ribbon -->
+            <div class="wrapper"></div>
+            <div class="ribbon"></div>
+        </div>
+
+        <div class="final-message">
+            Just like these flowers, my love for you continues to grow every single day.<br><br>
+            Thank you for being the most beautiful part of my life.<br><br>
+            I love you today, tomorrow, and forever. ❤️🌸
+        </div>
+        
+        <!-- INSTRUCTION: Replace [Your Name] with your actual name -->
+        <div class="footer">Made with all my love by sbuda babe ka kamva ❤️🥰</div>
+    </section>
+
+    <script>
+        // ==========================================
+        // CONFIGURATION - EDIT THESE VALUES
+        // ==========================================
+        // INSTRUCTION: Set your combined birthdates here (e.g., "12051402")
+        const SECRET_PIN = "04041804"; 
+        
+        const LETTER_TEXT = `My love kamvelihle❤️🥺,
+
+Every day with you feels like a beautiful flower blooming in my heart. You bring happiness to my life in ways words can never fully explain. Through every smile, every conversation, and every moment we share, you make my world brighter.
+
+You are my peace, my happiness, and my greatest blessing. Thank you for being the wonderful person that you are.
+
+No matter where life takes us, my heart will always choose you.
+
+Forever yours,
+sbuda babe ka kamva ❤️`;
+
+        // INSTRUCTION: Add your captions here
+        const CAPTIONS = [
+            "unmatched beauty ✨",
+            "Adventures with you are my favorite 🌍",
+            "Your smile, my sunshine ☀️",
+            "Every moment is a treasure 💎",
+            "Forever and always 💕"
+        ];
+
+        // ==========================================
+        // GLOBAL STATE & ELEMENTS
+        // ==========================================
+        let currentPin = "";
+        let revealedCards = 0;
+        const musicBtn = document.getElementById('music-btn');
+        const bgMusic = document.getElementById('bg-music');
+
+        // ==========================================
+        // MUSIC CONTROL
+        // ==========================================
+        musicBtn.addEventListener('click', () => {
+            if (bgMusic.paused) {
+                bgMusic.play().catch(e => console.log("Audio play failed:", e));
+                musicBtn.classList.add('playing');
+                musicBtn.textContent = '🎶';
+            } else {
+                bgMusic.pause();
+                musicBtn.classList.remove('playing');
+                musicBtn.textContent = '🎵';
+            }
+        });
+
+        // ==========================================
+        // PARTICLES (Petals & Hearts)
+        // ==========================================
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const emojis = ['🌸', '🌺', '💖', '✨', '🌷', '💕'];
+            for (let i = 0; i < 25; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                p.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                p.style.animationDelay = (Math.random() * 15) + 's';
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+
+        // ==========================================
+        // SCREEN 1: PIN LOGIC
+        // ==========================================
+        function pressKey(val) {
+            const errorMsg = document.getElementById('error-msg');
+            errorMsg.textContent = "";
+
+            if (val === 'del') {
+                currentPin = currentPin.slice(0, -1);
+            } else if (val === 'enter') {
+                if (currentPin === SECRET_PIN) {
+                    triggerBloomTransition();
+                } else {
+                    errorMsg.textContent = "Oops! Try again, my love 💕";
+                    currentPin = "";
+                    // Shake animation
+                    document.querySelector('.lock-container').style.animation = 'shake 0.5s';
+                    setTimeout(() => document.querySelector('.lock-container').style.animation = '', 500);
+                }
+            } else if (currentPin.length < 8) {
+                currentPin += val;
+            }
+            updatePinDisplay();
+        }
+
+        function updatePinDisplay() {
+            const dots = document.querySelectorAll('.pin-dot');
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('filled', i < currentPin.length);
+            });
+        }
+
+        // Add shake keyframes dynamically
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `@keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-10px)} 40%,80%{transform:translateX(10px)} }`;
+        document.head.appendChild(styleSheet);
+
+        function triggerBloomTransition() {
+            const overlay = document.getElementById('bloom-overlay');
+            overlay.classList.add('active');
+            setTimeout(() => {
+                goToScreen('screen2');
+                startTypewriter();
+            }, 1000);
+            setTimeout(() => overlay.classList.remove('active'), 2500);
+        }
+
+        // ==========================================
+        // SCREEN NAVIGATION
+        // ==========================================
+        function goToScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo(0, 0);
+            
+            if (screenId === 'screen4') initBouquet();
+        }
+
+        // ==========================================
+        // SCREEN 2: TYPEWRITER
+        // ==========================================
+        function startTypewriter() {
+            const el = document.getElementById('typewriter-text');
+            el.innerHTML = '<span class="cursor"></span>';
+            let i = 0;
+            
+            // Add floating hearts
+            const container = document.querySelector('.letter-container');
+            for(let h=0; h<5; h++) {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.textContent = '❤️';
+                heart.style.left = Math.random() * 80 + 10 + '%';
+                heart.style.bottom = '0';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                heart.style.fontSize = Math.random() * 20 + 15 + 'px';
+                container.appendChild(heart);
+            }
+
+            function type() {
+                if (i < LETTER_TEXT.length) {
+                    const char = LETTER_TEXT.charAt(i);
+                    const cursor = el.querySelector('.cursor');
+                    if (char === '\n') {
+                        cursor.insertAdjacentHTML('beforebegin', '<br>');
+                    } else {
+                        cursor.insertAdjacentText('beforebegin', char);
+                    }
+                    i++;
+                    setTimeout(type, 35);
+                } else {
+                    // Finished typing
+                    el.querySelector('.cursor').style.display = 'none';
+                    document.getElementById('btn-memories').style.display = 'inline-block';
+                }
+            }
+            setTimeout(type, 1000);
+        }
+
+        // ==========================================
+        // SCREEN 3: SCRATCH CARDS
+        // ==========================================
+        function initScratchCards() {
+            const grid = document.getElementById('memories-grid');
+            for (let i = 1; i <= 5; i++) {
+                const cardWrapper = document.createElement('div');
+                cardWrapper.style.textAlign = 'center';
+
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                
+                // INSTRUCTION: Replace photo1.jpg, photo2.jpg, etc. with your actual image paths
+                const photos = [
+'WhatsApp Image 2026-06-20 at 14.50.58.jpeg',
+'WhatsApp Image 2026-06-20 at 14.50.59 (1).jpeg',
+'WhatsApp Image 2026-06-20 at 14.50.59 (2).jpeg',
+'WhatsApp Image 2026-06-20 at 14.50.59 (3).jpeg',
+'WhatsApp Image 2026-06-20 at 14.50.59.jpeg'
+];
+card.style.backgroundImage = `url('${photos[i-1]}')`;
+                card.style.backgroundSize = 'cover';
+                card.style.backgroundPosition = 'center';
+
+                const canvas = document.createElement('canvas');
+                canvas.className = 'scratch-canvas';
+                canvas.dataset.index = i;
+                card.appendChild(canvas);
+
+                const caption = document.createElement('p');
+                caption.className = 'memory-caption';
+                caption.textContent = CAPTIONS[i - 1];
+
+                cardWrapper.appendChild(card);
+                cardWrapper.appendChild(caption);
+                grid.appendChild(cardWrapper);
+
+                // Wait for layout to set canvas dimensions
+                setTimeout(() => setupCanvas(canvas), 100);
+            }
+        }
+
+        function setupCanvas(canvas) {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            const ctx = canvas.getContext('2d');
+
+            // Draw Cover
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#FFB6C1');
+            gradient.addColorStop(0.5, '#E6E6FA');
+            gradient.addColorStop(1, '#FFC0CB');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Cover Text
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 20px "Playfair Display", serif';
+            ctx.textAlign = 'center';
+            ctx.shadowColor = 'rgba(0,0,0,0.2)';
+            ctx.shadowBlur = 5;
+            ctx.fillText('Scratch Me ❤️', canvas.width / 2, canvas.height / 2);
+
+            // Interaction State
+            let isScratching = false;
+            let isRevealed = false;
+
+            function scratch(x, y) {
+                if (isRevealed) return;
+                ctx.globalCompositeOperation = 'destination-out';
+                ctx.beginPath();
+                ctx.arc(x, y, 25, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Check completion
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                let transparent = 0;
+                for (let i = 3; i < imageData.data.length; i += 400) {
+                    if (imageData.data[i] === 0) transparent++;
+                }
+                const total = Math.floor(imageData.data.length / 400);
+                if (transparent / total > 0.45) {
+                    isRevealed = true;
+                    canvas.style.transition = 'opacity 0.8s';
+                    canvas.style.opacity = '0';
+                    setTimeout(() => { canvas.style.display = 'none'; checkAllRevealed(); }, 800);
+                }
+            }
+
+            function getPos(e) {
+                const r = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - r.left, y: clientY - r.top };
+            }
+
+            canvas.addEventListener('mousedown', (e) => { isScratching = true; const p = getPos(e); scratch(p.x, p.y); });
+            canvas.addEventListener('mousemove', (e) => { if (isScratching) { const p = getPos(e); scratch(p.x, p.y); } });
+            window.addEventListener('mouseup', () => isScratching = false);
+
+            canvas.addEventListener('touchstart', (e) => { e.preventDefault(); isScratching = true; const p = getPos(e); scratch(p.x, p.y); }, {passive: false});
+            canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (isScratching) { const p = getPos(e); scratch(p.x, p.y); } }, {passive: false});
+            canvas.addEventListener('touchend', () => isScratching = false);
+        }
+
+        function checkAllRevealed() {
+            revealedCards++;
+            if (revealedCards === 5) {
+                document.getElementById('reveal-msg').style.display = 'block';
+                document.getElementById('btn-surprise').style.display = 'inline-block';
+            }
+        }
+        initScratchCards();
+
+        // ==========================================
+        // SCREEN 4: BOUQUET ANIMATION
+        // ==========================================
+        function generateFlowerParts() {
+            // Sunflower Petals
+            const sf = document.getElementById('fl-sunflower');
+            for(let i=0; i<12; i++) {
+                const p = document.createElement('div');
+                p.className = 's-petal';
+                p.style.transform = `translate(-50%, -100%) rotate(${i * 30}deg)`;
+                sf.appendChild(p);
+            }
+            // Daisy Petals
+            const d = document.getElementById('fl-daisy');
+            for(let i=0; i<10; i++) {
+                const p = document.createElement('div');
+                p.className = 'd-petal';
+                p.style.transform = `translate(-50%, -100%) rotate(${i * 36}deg)`;
+                d.appendChild(p);
+            }
+            // Lavender Buds
+            const l = document.getElementById('fl-lavender');
+            for(let i=0; i<8; i++) {
+                const b = document.createElement('div');
+                b.className = 'l-bud';
+                b.style.top = (i * 12) + 'px';
+                b.style.left = (i % 2 === 0 ? 0 : 10) + 'px';
+                l.appendChild(b);
+            }
+            // Baby's Breath
+            const bb = document.getElementById('fl-bb');
+            const bbPos = [[220,10], [240,30], [260,15], [230,50], [250,60], [270,40], [210,40], [280,20]];
+            bbPos.forEach(pos => {
+                const dot = document.createElement('div');
+                dot.className = 'bb';
+                dot.style.top = pos[1] + 'px';
+                dot.style.left = pos[0] + 'px';
+                bb.appendChild(dot);
+            });
+            // Sparkles
+            const bouquet = document.getElementById('bouquet');
+            for(let i=0; i<15; i++) {
+                const s = document.createElement('div');
+                s.className = 'sparkle';
+                s.style.top = Math.random() * 250 + 'px';
+                s.style.left = Math.random() * 300 + 25 + 'px';
+                s.style.animationDelay = Math.random() * 3 + 's';
+                s.style.width = s.style.height = (Math.random() * 10 + 5) + 'px';
+                bouquet.appendChild(s);
+            }
+        }
+        generateFlowerParts();
+
+        function initBouquet() {
+            const flowers = document.querySelectorAll('.fl');
+            flowers.forEach((fl, i) => {
+                setTimeout(() => fl.classList.add('bloom'), 500 + (i * 400));
+            });
+        }
+
+    </script>
+</body>
+</html>
